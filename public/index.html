@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soul Strike Coupon Generator</title>
+  <style>
+    :root {
+      --bg: #08101f;
+      --panel: rgba(13, 19, 38, 0.92);
+      --panel-soft: rgba(24, 33, 60, 0.92);
+      --line: rgba(255,255,255,0.08);
+      --text: #f5f7ff;
+      --muted: #aeb9df;
+      --accent1: #8f7cff;
+      --accent2: #23d5ff;
+      --ok: #86ffc9;
+      --warn: #ffd976;
+      --shadow: 0 24px 60px rgba(0,0,0,.4);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, Pretendard, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(143,124,255,.18), transparent 25%),
+        radial-gradient(circle at 100% 0%, rgba(35,213,255,.14), transparent 22%),
+        linear-gradient(180deg, #09111f 0%, #0c1530 42%, #08101f 100%);
+      min-height: 100vh;
+    }
+    .wrap { width: min(1380px, calc(100% - 28px)); margin: 24px auto 40px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-bottom: 22px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+    .hero-main { padding: 28px; position: relative; overflow: hidden; }
+    .hero-main::after { content: ''; position: absolute; right: -40px; bottom: -40px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(35,213,255,.28), transparent 65%); pointer-events: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    h1 { margin: 0 0 14px; font-size: clamp(30px, 3.8vw, 48px); line-height: 1.08; letter-spacing: -0.03em; }
+    .lead { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .mini { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; padding: 14px; min-height: 88px; }
+    .mini strong { display: block; margin-bottom: 6px; font-size: 14px; }
+    .mini span { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .hero-side { padding: 24px; display: grid; gap: 14px; align-content: start; }
+    .stat { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; }
+    .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    .stat .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+    .layout { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .panel { padding: 22px; }
+    .panel h2 { margin: 0 0 8px; font-size: 24px; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .fixed { background: rgba(143,124,255,.08); border: 1px solid rgba(143,124,255,.24); border-radius: 16px; padding: 14px; font-size: 13px; line-height: 1.7; color: #dde4ff; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #e4e9ff; }
+    input[type="text"], input[type="url"], input[type="date"], input[type="file"] {
+      width: 100%; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: var(--text); border-radius: 14px; padding: 13px 14px; font-size: 14px; outline: none;
+    }
+    input[type="file"] { padding: 10px 12px; }
+    input:focus { border-color: rgba(143,124,255,.88); box-shadow: 0 0 0 4px rgba(143,124,255,.14); }
+    .hint { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    button { appearance: none; border: none; border-radius: 14px; padding: 14px 18px; cursor: pointer; font-size: 14px; font-weight: 800; transition: .18s ease; }
+    button:hover { transform: translateY(-1px); }
+    button.primary { color: #08101f; background: linear-gradient(135deg, var(--accent1), var(--accent2)); box-shadow: 0 18px 34px rgba(143,124,255,.25); }
+    button.secondary { color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); }
+    button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .status { margin-top: 14px; min-height: 24px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 9px 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-size: 12px; color: #dfe6ff; }
+    .pill.theme { background: rgba(134,255,201,.08); border-color: rgba(134,255,201,.18); color: #d8ffed; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .preview { background: var(--panel-soft); border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 16px; }
+    .preview h3 { margin: 0 0 6px; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    .imgbox { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; min-height: 300px; }
+    .imgbox img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .empty { padding: 24px; text-align: center; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .bar { height: 8px; width: 100%; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; margin: 14px 0 4px; display: none; }
+    .bar > span { display: block; width: 20%; height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); animation: move 1.2s linear infinite; border-radius: 999px; }
+    @keyframes move { 0% { transform: translateX(-120%);} 100% { transform: translateX(500%);} }
+    .download-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .warn { margin-top: 16px; background: rgba(255,217,118,.08); border: 1px solid rgba(255,217,118,.18); border-radius: 16px; padding: 14px; color: #fff0bf; font-size: 13px; line-height: 1.7; }
+    code.inline { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 8px; }
+    @media (max-width: 1120px) { .hero, .layout, .grid2 { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 20px, 1380px); margin: 16px auto 28px; }
+      .hero-main, .hero-side, .panel { padding: 18px; }
+      .row, .hero-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card hero-main">
+        <div class="eyebrow">🚀 Soul Strike · Vercel Deploy Ready</div>
+        <h1>쿠폰 이미지 생성기를<br>Vercel에 바로 배포 가능한 구조로 정리</h1>
+        <p class="lead">
+          프론트는 <span class="inline">public/index.html</span>, 서버리스 API는 <span class="inline">api/generate.js</span>로 분리했습니다.
+          생성 버튼을 누르면 같은 도메인의 API 라우트로 호출되어, 한국어/영문 쿠폰 이미지를 동시에 생성합니다.
+        </p>
+        <div class="hero-grid">
+          <div class="mini"><strong>고정 사이즈</strong><span>모든 결과는 1080×1350px 기준으로 후처리됩니다.</span></div>
+          <div class="mini"><strong>자동 시간대</strong><span>영문 만료 표기는 America/Los_Angeles 기준으로 PST/PDT가 자동 반영됩니다.</span></div>
+          <div class="mini"><strong>듀얼 출력</strong><span>한 번의 Generate로 한국어와 영문 이미지를 동시에 반환합니다.</span></div>
+          <div class="mini"><strong>배포 구조</strong><span>Vercel Static + Serverless Functions 조합으로 동작합니다.</span></div>
+        </div>
+      </div>
+      <div class="card hero-side">
+        <div class="stat"><div class="k">Frontend</div><div class="v">public/index.html</div></div>
+        <div class="stat"><div class="k">API Route</div><div class="v">/api/generate</div></div>
+        <div class="stat"><div class="k">Model</div><div class="v">gpt-image-2</div></div>
+        <div class="stat"><div class="k">Deploy</div><div class="v">Vercel Ready</div></div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card panel">
+        <h2>Generate Form</h2>
+        <p class="sub">배포 후 이 화면 그대로 사용하면 됩니다. URL 또는 업로드 둘 다 지원합니다.</p>
+        <div class="fixed">
+          <strong>고정 규칙</strong><br>
+          한국어: 커뮤니티 주간쿠폰 / 매주 만나는 새로운 보상<br>
+          영어: WEEKLY COUPON / New Rewards Every Week<br>
+          한국어 시간: 23:59 (KST)<br>
+          영어 시간: America/Los_Angeles 기준 06:59 (PST) 또는 07:59 (PDT) 자동 계산
+        </div>
+
+        <div class="field">
+          <label for="couponCode">Coupon Code</label>
+          <input id="couponCode" type="text" value="SSH0T503" placeholder="예: SSGR052W">
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="expirationDate">Expiration Date</label>
+            <input id="expirationDate" type="date" value="2026-05-24">
+          </div>
+          <div class="field">
+            <label>Time Rule</label>
+            <input type="text" value="KR 23:59 KST / EN auto PST·PDT" disabled>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="characterImageUrl">Character Image URL</label>
+          <input id="characterImageUrl" type="url" placeholder="https://...">
+          <div class="hint">외부 사이트가 이미지 다운로드를 막으면 업로드를 사용하세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="characterFile">Character Image Upload</label>
+          <input id="characterFile" type="file" accept="image/*">
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="generateBtn">Generate KR + EN</button>
+          <button class="secondary" id="sampleBtn">샘플값 채우기</button>
+        </div>
+        <div class="bar" id="loadingBar"><span></span></div>
+        <div class="status" id="status">배포 후 바로 사용 가능합니다.</div>
+
+        <div class="warn">
+          Vercel 프로젝트에 환경변수 <strong>OPENAI_API_KEY</strong> 와 <strong>OPENAI_IMAGE_MODEL</strong>을 등록하면 실제 생성이 동작합니다.
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="badge-row">
+          <div class="pill"><strong>Output</strong> 1080×1350</div>
+          <div class="pill"><strong>Languages</strong> KR + EN</div>
+          <div class="pill"><strong>API</strong> same-origin fetch</div>
+          <div class="pill theme" id="themePill"><strong>Theme</strong> auto-detect</div>
+        </div>
+
+        <div class="grid2">
+          <div class="preview">
+            <h3>Korean Version</h3>
+            <div class="meta" id="metaKr">커뮤니티 주간쿠폰 / 매주 만나는 새로운 보상</div>
+            <div class="imgbox">
+              <img id="resultKr" alt="Korean result">
+              <div class="empty" id="emptyKr">Generate 후 한글 결과가 표시됩니다.</div>
+            </div>
+            <div class="download-row"><button class="secondary" id="downloadKr" disabled>한글 PNG 다운로드</button></div>
+          </div>
+
+          <div class="preview">
+            <h3>English Version</h3>
+            <div class="meta" id="metaEn">WEEKLY COUPON / New Rewards Every Week</div>
+            <div class="imgbox">
+              <img id="resultEn" alt="English result">
+              <div class="empty" id="emptyEn">Generate 후 영문 결과가 표시됩니다.</div>
+            </div>
+            <div class="download-row"><button class="secondary" id="downloadEn" disabled>영문 PNG 다운로드</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const els = {
+      couponCode: document.getElementById('couponCode'),
+      expirationDate: document.getElementById('expirationDate'),
+      characterImageUrl: document.getElementById('characterImageUrl'),
+      characterFile: document.getElementById('characterFile'),
+      generateBtn: document.getElementById('generateBtn'),
+      sampleBtn: document.getElementById('sampleBtn'),
+      status: document.getElementById('status'),
+      loadingBar: document.getElementById('loadingBar'),
+      resultKr: document.getElementById('resultKr'),
+      resultEn: document.getElementById('resultEn'),
+      emptyKr: document.getElementById('emptyKr'),
+      emptyEn: document.getElementById('emptyEn'),
+      downloadKr: document.getElementById('downloadKr'),
+      downloadEn: document.getElementById('downloadEn'),
+      metaKr: document.getElementById('metaKr'),
+      metaEn: document.getElementById('metaEn'),
+      themePill: document.getElementById('themePill')
+    };
+
+    const state = {
+      krDataUrl: '',
+      enDataUrl: '',
+      krFilename: 'weekly-coupon-kr.png',
+      enFilename: 'weekly-coupon-en.png'
+    };
+
+    function setLoading(isLoading) {
+      els.generateBtn.disabled = isLoading;
+      els.loadingBar.style.display = isLoading ? 'block' : 'none';
+      els.generateBtn.textContent = isLoading ? 'Generating...' : 'Generate KR + EN';
+    }
+
+    function setStatus(message, isError = false) {
+      els.status.textContent = message;
+      els.status.style.color = isError ? '#ffb9b9' : 'var(--muted)';
+    }
+
+    function showResult(imgEl, emptyEl, dataUrl) {
+      imgEl.src = dataUrl;
+      imgEl.style.display = 'block';
+      emptyEl.style.display = 'none';
+    }
+
+    function toDataUrl(base64, mimeType) {
+      return `data:${mimeType};base64,${base64}`;
+    }
+
+    function download(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+    }
+
+    async function generate() {
+      const couponCode = (els.couponCode.value || '').trim().toUpperCase();
+      const expirationDate = els.expirationDate.value;
+      const characterImageUrl = (els.characterImageUrl.value || '').trim();
+      const characterFile = els.characterFile.files[0];
+
+      if (!couponCode) return setStatus('쿠폰 코드를 입력해주세요.', true);
+      if (!expirationDate) return setStatus('유효기간을 선택해주세요.', true);
+      if (!characterFile && !characterImageUrl) return setStatus('캐릭터 이미지 URL 또는 업로드가 필요합니다.', true);
+
+      const formData = new FormData();
+      formData.append('couponCode', couponCode);
+      formData.append('expirationDate', expirationDate);
+      if (characterImageUrl) formData.append('characterImageUrl', characterImageUrl);
+      if (characterFile) formData.append('characterFile', characterFile);
+
+      setLoading(true);
+      setStatus('이미지를 생성하고 있습니다. 보통 수 초 ~ 수십 초 정도 걸릴 수 있습니다.');
+
+      try {
+        const res = await fetch('/api/generate', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '생성 실패');
+
+        state.krDataUrl = toDataUrl(data.korean.base64, data.korean.mimeType);
+        state.enDataUrl = toDataUrl(data.english.base64, data.english.mimeType);
+        state.krFilename = data.korean.filename;
+        state.enFilename = data.english.filename;
+
+        showResult(els.resultKr, els.emptyKr, state.krDataUrl);
+        showResult(els.resultEn, els.emptyEn, state.enDataUrl);
+
+        els.downloadKr.disabled = false;
+        els.downloadEn.disabled = false;
+        els.metaKr.textContent = data.korean.expirationPreview;
+        els.metaEn.textContent = data.english.expirationPreview;
+        els.themePill.innerHTML = `<strong>Theme</strong> ${data.theme}`;
+        setStatus(`생성 완료 · ${data.korean.expirationPreview} / ${data.english.expirationPreview}`);
+      } catch (error) {
+        setStatus(error.message || '생성 중 오류가 발생했습니다.', true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function sample() {
+      els.couponCode.value = 'SSH0T503';
+      els.expirationDate.value = '2026-05-24';
+      els.characterImageUrl.value = 'https://example.com/aviator_chibi_airship_character.png';
+      els.characterFile.value = '';
+      setStatus('샘플값이 입력되었습니다. 실제 배포 후에는 실제 캐릭터 이미지 URL 또는 업로드 파일을 사용하세요.');
+    }
+
+    els.generateBtn.addEventListener('click', generate);
+    els.sampleBtn.addEventListener('click', sample);
+    els.downloadKr.addEventListener('click', () => download(state.krDataUrl, state.krFilename));
+    els.downloadEn.addEventListener('click', () => download(state.enDataUrl, state.enFilename));
+  </script>
+</body>
+</html>
