@@ -1,0 +1,15 @@
+{
+  "name": "soul-strike-coupon-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "form-data": "^4.0.0",
+    "formidable": "^3.5.1",
+    "sharp": "^0.33.5"
+  }
+}
